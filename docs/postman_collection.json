@@ -1,0 +1,48 @@
+{
+  "info": {
+    "name": "Digital Banking API - Foundation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{access_token}}", "type": "string" }]
+  },
+  "variable": [{ "key": "base_url", "value": "http://127.0.0.1:8000/api/v1" }],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"customer@example.com\",\"mobile\":\"9876543210\",\"password\":\"ChangeThisPassword123\",\"full_name\":\"Test Customer\"}" },
+            "url": "{{base_url}}/auth/register"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Created or duplicate', function () { pm.expect([201, 409]).to.include(pm.response.code); });"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"customer@example.com\",\"password\":\"ChangeThisPassword123\"}" },
+            "url": "{{base_url}}/auth/login"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 200) { pm.environment.set('access_token', pm.response.json().access_token); }", "pm.test('Login succeeds', function () { pm.response.to.have.status(200); });"], "type": "text/javascript" } }]
+        }
+      ]
+    },
+    {
+      "name": "Accounts and transactions",
+      "item": [
+        { "name": "List my accounts", "request": { "method": "GET", "url": "{{base_url}}/accounts" } },
+        { "name": "Deposit", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"amount\":1000.00}" }, "url": "{{base_url}}/transactions/accounts/{{account_id}}/deposit" } },
+        { "name": "Withdraw", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"amount\":100.00}" }, "url": "{{base_url}}/transactions/accounts/{{account_id}}/withdraw" } },
+        { "name": "Transfer", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"source_account_id\":\"{{account_id}}\",\"destination_account_id\":\"{{destination_account_id}}\",\"amount\":100.00}" }, "url": "{{base_url}}/transactions/transfer" } },
+        { "name": "Transactions", "request": { "method": "GET", "url": "{{base_url}}/transactions?limit=50&offset=0" } }
+      ]
+    }
+  ]
+}
